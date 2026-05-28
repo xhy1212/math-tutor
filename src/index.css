@@ -1,0 +1,129 @@
+/* ===== Design Tokens ===== */
+:root {
+  --bg-primary: #0B0F14;
+  --bg-secondary: #111827;
+  --bg-card: #18212B;
+  --border: rgba(255, 255, 255, 0.06);
+  --text-primary: #F3F4F6;
+  --text-secondary: #9CA3AF;
+  --accent: #4DA3FF;
+  --accent-hover: #3391F5;
+  --success: #32D583;
+  --danger: #EF4444;
+  --text-on-accent: #FFFFFF;  /* 用于 accent/success/danger 按钮文字 */
+  --radius: 16px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+
+  /* 字号 */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base-user: 14px;
+  --text-base-ai: 15px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+
+  /* 行高 */
+  --leading-user: 1.47;
+  --leading-ai: 1.55;
+  --leading-math: 1.6;
+
+  /* 字重 */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* 字体 */
+  --font-sans: 'Inter', 'PingFang SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+}
+
+/* ===== Reset ===== */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+  background: var(--bg-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Inter", "PingFang SC", "Noto Sans SC", -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ===== 手机框 ===== */
+#root {
+  width: 390px;
+  max-width: 100vw;
+  height: 844px;
+  max-height: 100vh;
+  overflow: hidden;
+  border-radius: 36px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  touch-action: manipulation;
+  box-shadow:
+    0 0 0 3px var(--bg-primary),
+    0 0 0 6px #2a2a2a,
+    0 0 0 8px #111,
+    0 20px 60px rgba(0, 0, 0, 0.5);
+  position: relative;
+}
+
+/* 全局 placeholder 对比度 ≥4.5:1 */
+::placeholder {
+  color: rgba(255, 255, 255, 0.5) !important;
+}
+
+/* 全局键盘焦点 */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* 尊重用户 reduced-motion 偏好 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* 小屏设备全屏显示（APK / PWA / 移动浏览器） */
+@media (max-width: 767px), (max-height: 700px) {
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  #root {
+    width: 100%;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
+    /* 安全区域适配：避免内容被状态栏和导航栏遮挡 */
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}

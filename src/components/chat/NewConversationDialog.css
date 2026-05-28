@@ -1,0 +1,131 @@
+/* ============================================================
+   NewConversationDialog — 新对话选择面板
+   ============================================================ */
+
+.ncd-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 20px;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  animation: ncd-fade-in 0.2s ease both;
+}
+
+@keyframes ncd-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ncd {
+  width: 100%;
+  max-width: 380px;
+  background: var(--bg-secondary);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 24px 20px 16px;
+  animation: ncd-up 0.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes ncd-up {
+  from { opacity: 0; transform: translateY(32px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ncd__title {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.ncd__desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+/* ---- 选项 ---- */
+.ncd__options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.ncd__option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 20px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--bg-card);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.ncd__option:active {
+  border-color: rgba(77, 163, 255, 0.3);
+  background: rgba(77, 163, 255, 0.04);
+}
+
+.ncd__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.ncd__icon--camera {
+  background: rgba(77, 163, 255, 0.1);
+  color: var(--accent);
+}
+
+.ncd__icon--topic {
+  background: rgba(50, 213, 131, 0.1);
+  color: var(--success);
+}
+
+.ncd__icon--file {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--danger);
+}
+
+.ncd__option-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.ncd__option-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.ncd__cancel {
+  width: 100%;
+  height: 44px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.ncd__cancel:active {
+  color: var(--text-primary);
+}

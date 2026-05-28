@@ -1,0 +1,621 @@
+/* ============================================================
+   ChatView 样式
+   ============================================================ */
+
+/* ===== 根容器 ===== */
+.chat {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-primary);
+  position: relative;
+  /* 页面中心微光 */
+  background-image: radial-gradient(ellipse 60% 50% at 50% 42%, rgba(77, 163, 255, 0.03) 0%, transparent 100%);
+}
+
+/* ============================================================
+   消息区
+   ============================================================ */
+.chat__messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 16px 8px;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  position: relative;
+  z-index: 1;
+}
+
+.chat__messages::-webkit-scrollbar {
+  display: none;
+}
+
+/* ===== 空状态 ===== */
+.chat__empty {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 8%;
+}
+
+/* ===== AI 思考动画 ===== */
+.chat__msg--assistant:has(.chat__thinking) {
+  align-items: center;
+  gap: 10px;
+}
+
+.chat__thinking {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding-bottom: 4px;
+}
+
+.chat__stop-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s ease;
+  margin-left: 4px;
+}
+
+.chat__stop-btn:active {
+  color: var(--text-primary);
+}
+
+.chat__thinking-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+  animation: thinking-bounce 1.2s ease-in-out infinite;
+}
+
+.chat__thinking-dot:nth-child(2) { animation-delay: 0.2s; }
+.chat__thinking-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes thinking-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.3; }
+  30% { transform: translateY(-6px); opacity: 1; }
+}
+
+/* ============================================================
+   3D 星际轨道视觉 — 视口居中，不随滚动移动
+   ============================================================ */
+.cosmos {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 260px;
+  height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 600px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---- 3D 场景容器 ---- */
+.cosmos__scene {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  animation: scene-wobble 12s ease-in-out infinite;
+}
+
+@keyframes scene-wobble {
+  0%, 100% { transform: rotateX(8deg) rotateY(-5deg); }
+  25% { transform: rotateX(2deg) rotateY(8deg); }
+  50% { transform: rotateX(12deg) rotateY(0deg); }
+  75% { transform: rotateX(5deg) rotateY(-8deg); }
+}
+
+/* ---- 轨道环 ---- */
+.cosmos__orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  border: 1px solid rgba(77, 163, 255, 0.12);
+  transform-style: preserve-3d;
+}
+
+/* 轨道 1 — 水平大环 */
+.cosmos__orbit--1 {
+  width: 220px;
+  height: 220px;
+  margin: -110px 0 0 -110px;
+  transform: rotateX(72deg);
+  animation: orbit-spin-1 10s linear infinite;
+}
+
+/* 轨道 2 — 倾斜中环 */
+.cosmos__orbit--2 {
+  width: 170px;
+  height: 170px;
+  margin: -85px 0 0 -85px;
+  transform: rotateX(45deg) rotateY(30deg);
+  animation: orbit-spin-2 14s linear infinite reverse;
+}
+
+/* 轨道 3 — 垂直环 */
+.cosmos__orbit--3 {
+  width: 200px;
+  height: 200px;
+  margin: -100px 0 0 -100px;
+  transform: rotateY(68deg) rotateX(10deg);
+  animation: orbit-spin-3 12s linear infinite;
+}
+
+/* 轨道 4 — 倾斜小环 */
+.cosmos__orbit--4 {
+  width: 140px;
+  height: 140px;
+  margin: -70px 0 0 -70px;
+  transform: rotateX(55deg) rotateY(-40deg);
+  animation: orbit-spin-4 8s linear infinite reverse;
+}
+
+@keyframes orbit-spin-1 { to { transform: rotateX(72deg) rotateZ(360deg); } }
+@keyframes orbit-spin-2 { to { transform: rotateX(45deg) rotateY(30deg) rotateZ(360deg); } }
+@keyframes orbit-spin-3 { to { transform: rotateY(68deg) rotateX(10deg) rotateZ(360deg); } }
+@keyframes orbit-spin-4 { to { transform: rotateX(55deg) rotateY(-40deg) rotateZ(360deg); } }
+
+/* ---- 轨道粒子 ---- */
+.cosmos__particle {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(77, 163, 255, 0.7), 0 0 20px rgba(77, 163, 255, 0.3);
+}
+
+.cosmos__orbit--1 .cosmos__particle {
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  top: -2.5px;
+}
+
+.cosmos__orbit--4 .cosmos__particle {
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  top: -2px;
+  box-shadow: 0 0 8px rgba(77, 163, 255, 0.5);
+}
+
+/* ---- 中心恒星 ---- */
+.cosmos__core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+}
+
+.cosmos__core::before {
+  content: '';
+  position: absolute;
+  width: 120%;
+  height: 120%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(77, 163, 255, 0.3) 0%, transparent 70%);
+  animation: core-nebula 3s ease-in-out infinite;
+}
+
+.cosmos__core::after {
+  content: '';
+  position: absolute;
+  width: 180%;
+  height: 180%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(77, 163, 255, 0.1) 0%, transparent 60%);
+  animation: core-nebula-outer 4s ease-in-out infinite 0.5s;
+}
+
+.cosmos__core-inner {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-on-accent);
+  z-index: 2;
+  box-shadow:
+    0 0 16px rgba(77, 163, 255, 0.9),
+    0 0 40px rgba(77, 163, 255, 0.4),
+    0 0 80px rgba(77, 163, 255, 0.15);
+  animation: core-pulse 3s ease-in-out infinite;
+}
+
+@keyframes core-nebula {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.6); opacity: 1; }
+}
+
+@keyframes core-nebula-outer {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.4); opacity: 0.9; }
+}
+
+@keyframes core-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 16px rgba(77, 163, 255, 0.9),
+      0 0 40px rgba(77, 163, 255, 0.4),
+      0 0 80px rgba(77, 163, 255, 0.15);
+  }
+  50% {
+    box-shadow:
+      0 0 22px rgba(77, 163, 255, 1),
+      0 0 56px rgba(77, 163, 255, 0.6),
+      0 0 100px rgba(77, 163, 255, 0.25);
+  }
+}
+
+/* ---- 3D 游离星点（近大远小、近亮远暗） ---- */
+.cosmos__star {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* 近层 — 大而亮 */
+.cosmos__star--1 { width: 3px; height: 3px; top: 8%; left: 25%; opacity: 0.9; box-shadow: 0 0 6px rgba(77,163,255,0.6); animation: star-near 5s ease-in-out infinite; }
+.cosmos__star--2 { width: 2.5px; height: 2.5px; top: 12%; right: 18%; opacity: 0.8; box-shadow: 0 0 5px rgba(77,163,255,0.5); animation: star-near 6s ease-in-out infinite 1s; }
+
+/* 中层 — 中等 */
+.cosmos__star--3 { width: 2px; height: 2px; top: 28%; left: 10%; opacity: 0.5; animation: star-mid 7s ease-in-out infinite 0.5s; }
+.cosmos__star--4 { width: 2px; height: 2px; bottom: 22%; right: 14%; opacity: 0.5; animation: star-mid 8s ease-in-out infinite 1.5s; }
+.cosmos__star--5 { width: 1.5px; height: 1.5px; top: 35%; right: 8%; opacity: 0.55; animation: star-mid 7.5s ease-in-out infinite 2s; }
+.cosmos__star--6 { width: 2px; height: 2px; bottom: 28%; left: 16%; opacity: 0.45; animation: star-mid 6.5s ease-in-out infinite 2.5s; }
+
+/* 远层 — 小而淡 */
+.cosmos__star--7 { width: 1px; height: 1px; top: 50%; left: 5%; opacity: 0.3; animation: star-far 9s ease-in-out infinite 0s; }
+.cosmos__star--8 { width: 1px; height: 1px; bottom: 15%; right: 6%; opacity: 0.25; animation: star-far 10s ease-in-out infinite 1s; }
+.cosmos__star--9 { width: 1px; height: 1px; top: 60%; right: 10%; opacity: 0.2; animation: star-far 8.5s ease-in-out infinite 2s; }
+.cosmos__star--10 { width: 1px; height: 1px; bottom: 35%; left: 8%; opacity: 0.28; animation: star-far 9.5s ease-in-out infinite 3s; }
+
+@keyframes star-near {
+  0%, 100% { transform: translate(0, 0); opacity: 0.7; }
+  25% { transform: translate(8px, -10px); opacity: 1; }
+  50% { transform: translate(-3px, -16px); opacity: 0.5; }
+  75% { transform: translate(-10px, -4px); opacity: 0.9; }
+}
+
+@keyframes star-mid {
+  0%, 100% { transform: translate(0, 0); opacity: 0.35; }
+  25% { transform: translate(5px, -6px); opacity: 0.6; }
+  50% { transform: translate(-4px, -10px); opacity: 0.25; }
+  75% { transform: translate(-6px, -2px); opacity: 0.55; }
+}
+
+@keyframes star-far {
+  0%, 100% { transform: translate(0, 0); opacity: 0.15; }
+  25% { transform: translate(3px, -4px); opacity: 0.35; }
+  50% { transform: translate(-2px, -7px); opacity: 0.12; }
+  75% { transform: translate(-4px, -1px); opacity: 0.3; }
+}
+
+/* ===== 消息气泡 ===== */
+.chat__msg {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 24px;
+  display: flex;
+  animation: msg-in 0.35s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes msg-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* AI 消息快捷操作 */
+.chat__actions {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+  opacity: 0.5; /* 移动端始终可见 */
+  transition: opacity 0.15s ease;
+}
+
+.chat__action-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.chat__action-btn:active {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* AI 消息：左对齐，无气泡背景，纯文本 */
+.chat__msg--assistant {
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+/* AI 头像 */
+.chat__avatar {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(77, 163, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  margin-top: 2px;
+}
+
+.chat__msg--assistant .chat__bubble {
+  max-width: 82%;
+  font-size: var(--text-base-ai);
+  line-height: var(--leading-ai);
+  color: var(--text-primary);
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+
+/* 用户消息：右对齐，卡片背景 */
+.chat__msg--user {
+  justify-content: flex-end;
+}
+
+.chat__msg--user .chat__bubble {
+  max-width: 82%;
+  font-size: var(--text-base-user);
+  line-height: var(--leading-user);
+  color: var(--text-primary);
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius-xl) 4px var(--radius-xl) var(--radius-xl);
+  padding: 12px 16px;
+}
+
+/* 公式渲染失败时的原始文本回退 */
+.math-raw {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  color: var(--text-secondary);
+  background: rgba(255,255,255,0.04);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+/* ===== KaTeX 公式样式覆盖 ===== */
+.chat__bubble .katex {
+  font-size: 1.05em;
+}
+
+.chat__bubble .katex-display {
+  margin: 16px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  line-height: var(--leading-math);
+}
+
+.chat__bubble .katex-display > .katex {
+  display: inline-block;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+/* ===== 长按菜单 ===== */
+.chat__ctx-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+}
+
+.chat__ctx-menu {
+  position: fixed;
+  z-index: 51;
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-lg);
+  padding: 4px;
+  min-width: 120px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  animation: ctx-in 0.15s ease both;
+}
+
+@keyframes ctx-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.chat__ctx-item {
+  display: block;
+  width: 100%;
+  padding: 10px 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.1s ease;
+}
+
+.chat__ctx-item:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.chat__ctx-item--danger {
+  color: var(--danger);
+}
+
+/* ===== 图片预览条 ===== */
+.chat__image-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  background: var(--bg-card);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  animation: preview-in 0.25s ease both;
+}
+
+@keyframes preview-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.chat__image-thumb {
+  width: 48px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.chat__image-label {
+  flex: 1;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.chat__image-remove {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  border: none;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.chat__image-remove:active {
+  background: rgba(239, 68, 68, 0.2);
+  color: var(--danger);
+}
+
+/* ============================================================
+   底部输入栏
+   ============================================================ */
+.chat__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+  background: var(--bg-primary);
+  position: relative;
+  z-index: 10;
+  transition: padding-bottom 0.2s ease;
+  /* 键盘弹起时，输入栏不被遮挡 */
+  will-change: auto;
+}
+
+/* 输入栏顶部微妙分割 */
+.chat__bar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent);
+}
+
+/* ===== 按钮通用 ===== */
+.chat__btn {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.chat__btn:active {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.chat__btn--send {
+  color: var(--accent);
+}
+
+.chat__btn--send:active {
+  color: var(--accent-hover);
+  background: rgba(77, 163, 255, 0.1);
+}
+
+/* ===== 输入框 ===== */
+.chat__input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 16px; /* iOS 防缩放最低要求 */
+  font-family: inherit;
+  padding: 0 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.chat__input::placeholder {
+  color: rgba(255, 255, 255, 0.2);
+}
+
+.chat__bar--focused .chat__input {
+  border-color: rgba(77, 163, 255, 0.3);
+  box-shadow: 0 0 0 2px rgba(77, 163, 255, 0.08);
+}
+

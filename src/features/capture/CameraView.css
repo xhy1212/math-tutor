@@ -1,0 +1,426 @@
+/* ============================================================
+   CameraView — 拍照取景页
+   ============================================================ */
+
+.camera {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--bg-primary);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ===== 闪光效果 ===== */
+.camera__flash {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.95);
+  animation: flash-burst 0.35s ease-out both;
+  pointer-events: none;
+}
+
+@keyframes flash-burst {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ============================================================
+   顶部栏
+   ============================================================ */
+.camera__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  padding-top: max(16px, env(safe-area-inset-top));
+  position: relative;
+  z-index: 10;
+}
+
+.camera__close,
+.camera__flash-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 20px;
+  border: none;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(8px);
+  color: var(--text-on-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.camera__close:active,
+.camera__flash-btn:active {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.camera__error {
+  font-size: 13px;
+  color: var(--danger);
+  background: rgba(239, 68, 68, 0.1);
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+/* ============================================================
+   取景区域
+   ============================================================ */
+.camera__view {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* ---- 模拟试卷内容 ---- */
+.camera__paper {
+  position: relative;
+  width: 85%;
+  max-width: 320px;
+  padding: 32px 24px;
+  background: var(--bg-card);
+  border-radius: 4px;
+  opacity: 0.8;
+}
+
+.camera__paper--captured {
+  opacity: 1;
+  width: 100%;
+  max-width: 360px;
+}
+
+.camera__paper-line {
+  height: 2px;
+  background: rgba(255, 255, 255, 0.15);
+  margin-bottom: 20px;
+  border-radius: 1px;
+}
+
+.camera__paper-line--1 { width: 95%; }
+.camera__paper-line--2 { width: 88%; }
+.camera__paper-line--3 { width: 92%; }
+.camera__paper-line--4 { width: 60%; }
+.camera__paper-line--5 { width: 85%; }
+.camera__paper-line--6 { width: 70%; }
+
+.camera__paper-formula {
+  font-family: "Times New Roman", "STIX Two Math", serif;
+  font-size: 28px;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 20px;
+  padding-left: 4px;
+  font-style: italic;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.camera__paper-int {
+  font-size: 40px;
+  font-style: normal;
+}
+
+.camera__paper-dx {
+  font-size: 22px;
+}
+
+.camera__paper-formula--frac {
+  font-size: 22px;
+}
+
+.camera__paper-sub {
+  font-size: 13px;
+  vertical-align: sub;
+  margin-left: 2px;
+}
+
+/* ============================================================
+   扫描框
+   ============================================================ */
+.camera__frame {
+  position: absolute;
+  width: 240px;
+  height: 120px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+              height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 检测到后框收紧 */
+.camera__frame--detected {
+  width: 200px;
+  height: 80px;
+  top: calc(50% - 40px);
+  left: calc(50% - 100px);
+  transform: none;
+}
+
+/* ---- 四角 L 形括号 ---- */
+.camera__corner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-color: rgba(77, 163, 255, 0.7);
+  border-style: solid;
+  transition: border-color 0.4s ease;
+}
+
+.camera__corner--tl { top: 0; left: 0; border-width: 2px 0 0 2px; border-radius: 2px 0 0 0; }
+.camera__corner--tr { top: 0; right: 0; border-width: 2px 2px 0 0; border-radius: 0 2px 0 0; }
+.camera__corner--bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; border-radius: 0 0 0 2px; }
+.camera__corner--br { bottom: 0; right: 0; border-width: 0 2px 2px 0; border-radius: 0 0 2px 0; }
+
+/* 括号脉冲 */
+.camera__frame:not(.camera__frame--detected) .camera__corner {
+  animation: corner-pulse 2s ease-in-out infinite;
+}
+
+.camera__corner--tl { animation-delay: 0s; }
+.camera__corner--tr { animation-delay: 0.3s; }
+.camera__corner--bl { animation-delay: 0.6s; }
+.camera__corner--br { animation-delay: 0.9s; }
+
+@keyframes corner-pulse {
+  0%, 100% { border-color: rgba(77, 163, 255, 0.4); }
+  50% { border-color: rgba(77, 163, 255, 0.9); }
+}
+
+/* 检测到 — 括号变实 */
+.camera__frame--detected .camera__corner {
+  border-color: var(--accent);
+  box-shadow: 0 0 6px rgba(77, 163, 255, 0.4);
+}
+
+/* ---- 扫描线 ---- */
+.camera__scanline {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(77, 163, 255, 0.6), transparent);
+}
+
+.camera__scanline--top {
+  top: 30%;
+  animation: scan-move-down 2.8s ease-in-out infinite;
+}
+
+.camera__scanline--bottom {
+  bottom: 30%;
+  animation: scan-move-up 2.8s ease-in-out infinite 1.4s;
+}
+
+@keyframes scan-move-down {
+  0%, 100% { top: 10%; opacity: 0.3; }
+  50% { top: 85%; opacity: 0.8; }
+}
+
+@keyframes scan-move-up {
+  0%, 100% { bottom: 10%; opacity: 0.3; }
+  50% { bottom: 85%; opacity: 0.8; }
+}
+
+/* ---- 检测虚线框 ---- */
+.camera__detected-box {
+  position: absolute;
+  inset: 6px;
+  border: 1.5px dashed var(--accent);
+  border-radius: 4px;
+  opacity: 0;
+  animation: detected-appear 0.4s ease-out 0.1s both;
+}
+
+@keyframes detected-appear {
+  from { opacity: 0; transform: scale(1.05); }
+  to { opacity: 0.7; transform: scale(1); }
+}
+
+/* ============================================================
+   状态提示
+   ============================================================ */
+.camera__hint {
+  position: absolute;
+  bottom: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.5);
+  white-space: nowrap;
+  animation: hint-fade 2s ease-in-out infinite;
+}
+
+.camera__hint--found {
+  color: var(--success);
+}
+
+@keyframes hint-fade {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+/* ============================================================
+   底部拍照按钮区
+   ============================================================ */
+.camera__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 32px;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+
+/* 相册入口 */
+.camera__gallery {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.camera__gallery:active {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* 大拍照按钮 */
+.camera__capture {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 4px solid rgba(255, 255, 255, 0.8);
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.3s ease;
+}
+
+.camera__capture:active {
+  transform: scale(0.92);
+}
+
+.camera__capture--ready {
+  border-color: var(--accent);
+  box-shadow: 0 0 20px rgba(77, 163, 255, 0.3);
+}
+
+.camera__capture-inner {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  transition: background 0.3s ease;
+}
+
+.camera__capture--ready .camera__capture-inner {
+  background: var(--accent);
+}
+
+.camera__spacer {
+  width: 44px;
+}
+
+/* ============================================================
+   预览模式
+   ============================================================ */
+.camera__preview {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  padding-top: max(40px, env(safe-area-inset-top));
+  gap: 24px;
+}
+
+.camera__preview-img {
+  width: 100%;
+  max-width: 360px;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  object-fit: contain;
+}
+
+.camera__preview-image {
+  position: relative;
+}
+
+/* 框选高亮 */
+.camera__highlight {
+  position: absolute;
+  top: calc(50% - 14px);
+  left: 10%;
+  right: 10%;
+  height: 60px;
+}
+
+.camera__highlight-corners {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.camera__highlight-corners .camera__corner {
+  width: 16px;
+  height: 16px;
+  border-color: var(--accent);
+  box-shadow: 0 0 8px rgba(77, 163, 255, 0.5);
+}
+
+/* 预览操作按钮 */
+.camera__preview-actions {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+  max-width: 320px;
+}
+
+.camera__retake,
+.camera__use {
+  flex: 1;
+  height: 48px;
+  border-radius: var(--radius-md);
+  border: none;
+  font-size: 15px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.camera__retake {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+}
+
+.camera__retake:active {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.camera__use {
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-weight: 500;
+}
+
+.camera__use:active {
+  background: var(--accent-hover);
+}

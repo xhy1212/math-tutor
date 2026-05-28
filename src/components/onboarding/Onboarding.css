@@ -1,0 +1,447 @@
+/* ============================================================
+   Onboarding 样式
+   ============================================================ */
+
+/* ===== 根容器 ===== */
+.onboarding-root {
+  height: 100%;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-primary);
+}
+
+/* ============================================================
+   Splash 启动屏
+   ============================================================ */
+.splash {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  z-index: 10;
+  background: var(--bg-primary);
+  transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+              visibility 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.splash--hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.splash__mark {
+  animation: splash-breathe 2s ease-in-out infinite;
+}
+
+.splash__mark svg {
+  filter: drop-shadow(0 0 20px rgba(77, 163, 255, 0.3));
+}
+
+.splash__name {
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--text-primary);
+  letter-spacing: 0.04em;
+  animation: splash-fade-in 0.8s ease 0.3s both;
+}
+
+@keyframes splash-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.04); opacity: 1; }
+}
+
+@keyframes splash-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   Onboarding 主体
+   ============================================================ */
+.onboarding {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transition: opacity 0.5s ease 0.15s;
+}
+
+.onboarding--visible {
+  opacity: 1;
+}
+
+/* ===== 滑动轨道 ===== */
+.onboarding__track {
+  flex: 1;
+  display: flex;
+  will-change: transform;
+}
+
+/* ===== 单页 ===== */
+.onboarding__page {
+  min-width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0 32px;
+}
+
+/* ===== 视觉插画区 ===== */
+.onboarding__visual {
+  flex: 0 0 42%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 12%;
+}
+
+/* ===== 文案区 ===== */
+.onboarding__text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: 8px;
+}
+
+.onboarding__title {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.02em;
+  margin-bottom: 4px;
+}
+
+.onboarding__subtitle {
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--accent);
+  margin-bottom: 20px;
+}
+
+.onboarding__desc {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  white-space: pre-line;
+}
+
+/* ============================================================
+   底部导航
+   ============================================================ */
+.onboarding__footer {
+  padding: 24px 32px;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ===== 圆点指示器 ===== */
+.onboarding__dots {
+  display: flex;
+  gap: 8px;
+}
+
+.onboarding__dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 0;
+}
+
+/* 扩展触摸区域至 44x44（不影响布局） */
+.onboarding__dot::after {
+  content: '';
+  position: absolute;
+  inset: -18px;
+}
+
+.onboarding__dot--active {
+  width: 24px;
+  background: var(--accent);
+}
+
+/* ===== 操作按钮 ===== */
+.onboarding__actions {
+  min-width: 80px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.onboarding__skip {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 12px 16px; /* 最小触摸目标 44px */
+  min-height: 44px;
+  transition: color 0.2s ease;
+}
+
+.onboarding__skip:active {
+  color: var(--text-primary);
+}
+
+.onboarding__cta {
+  background: var(--accent);
+  color: var(--text-on-accent);
+  border: none;
+  border-radius: 12px;
+  height: 44px;
+  padding: 0 28px;
+  font-size: 15px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.onboarding__cta:active {
+  background: var(--accent-hover);
+  transform: scale(0.97);
+}
+
+/* ============================================================
+   Page 1 — 扫描视觉
+   ============================================================ */
+.scan-visual {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.scan-visual__frame {
+  position: relative;
+  width: 200px;
+  height: 140px;
+  border-radius: 20px;
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* 公式展示 */
+.scan-visual__formula {
+  font-family: "Times New Roman", "STIX Two Math", serif;
+  font-size: 22px;
+  color: var(--text-primary);
+  font-style: italic;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  opacity: 0.7;
+  position: relative;
+}
+
+.scan-visual__integral {
+  font-size: 36px;
+  font-style: normal;
+}
+
+.scan-visual__expr {
+  font-size: 18px;
+}
+
+.scan-visual__sup {
+  font-size: 12px;
+  vertical-align: super;
+}
+
+/* 扫描线 */
+.scan-visual__line {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 1px;
+  background: var(--accent);
+  opacity: 0.5;
+  top: 20%;
+  animation: scan-sweep 2.5s ease-in-out infinite;
+  box-shadow: 0 0 6px rgba(77, 163, 255, 0.4);
+}
+
+@keyframes scan-sweep {
+  0%, 100% { top: 20%; }
+  50% { top: 80%; }
+}
+
+/* 四角标记 */
+.scan-visual__corner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-color: rgba(255, 255, 255, 0.25);
+  border-style: solid;
+}
+
+.scan-visual__corner--tl { top: 8px; left: 8px; border-width: 1px 0 0 1px; border-radius: 4px 0 0 0; }
+.scan-visual__corner--tr { top: 8px; right: 8px; border-width: 1px 1px 0 0; border-radius: 0 4px 0 0; }
+.scan-visual__corner--bl { bottom: 8px; left: 8px; border-width: 0 0 1px 1px; border-radius: 0 0 0 4px; }
+.scan-visual__corner--br { bottom: 8px; right: 8px; border-width: 0 1px 1px 0; border-radius: 0 0 4px 0; }
+
+/* 拍照提示 */
+.scan-visual__hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.scan-visual__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+  animation: dot-pulse 2s ease-in-out infinite;
+}
+
+@keyframes dot-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ============================================================
+   Page 2 — 知识图谱视觉
+   ============================================================ */
+.graph-visual {
+  width: 100%;
+  max-width: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.graph-visual__svg {
+  width: 100%;
+  height: auto;
+}
+
+.graph-visual__node--core {
+  animation: node-breathe 2.5s ease-in-out infinite;
+}
+
+@keyframes node-breathe {
+  0%, 100% { opacity: 0.7; r: 7; }
+  50% { opacity: 1; r: 8; }
+}
+
+/* ============================================================
+   Page 3 — 记忆核心视觉
+   ============================================================ */
+.memory-visual {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 核心 */
+.memory-visual__core {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(77, 163, 255, 0.4) 0%, rgba(77, 163, 255, 0.1) 60%, transparent 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: core-breathe 3s ease-in-out infinite;
+}
+
+.memory-visual__inner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 16px rgba(77, 163, 255, 0.5);
+}
+
+@keyframes core-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+/* 轨道 */
+.memory-visual__orbit {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.memory-visual__orbit--1 {
+  width: 100px;
+  height: 100px;
+  animation: orbit-spin 8s linear infinite;
+}
+
+.memory-visual__orbit--2 {
+  width: 140px;
+  height: 90px;
+  animation: orbit-spin 12s linear infinite reverse;
+}
+
+.memory-visual__orbit--3 {
+  width: 120px;
+  height: 140px;
+  animation: orbit-spin 10s linear infinite;
+}
+
+@keyframes orbit-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 粒子 */
+.memory-visual__particle {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 0 8px rgba(77, 163, 255, 0.5);
+}
+
+/* 背景微光点 */
+.memory-visual__spark {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+  opacity: 0;
+  animation: spark-flicker 3s ease-in-out infinite;
+}
+
+.memory-visual__spark--1 { top: 20%; left: 30%; animation-delay: 0s; }
+.memory-visual__spark--2 { top: 65%; right: 20%; animation-delay: 1.2s; }
+.memory-visual__spark--3 { bottom: 25%; left: 25%; animation-delay: 2.1s; }
+.memory-visual__spark--4 { top: 35%; right: 25%; animation-delay: 0.6s; }
+
+@keyframes spark-flicker {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.4; }
+}
